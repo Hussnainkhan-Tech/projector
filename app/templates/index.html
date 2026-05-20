@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Home - Face Attendance System{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5" style="padding-top: 40px;">
+    <h1 style="font-size: 3rem; font-weight: 800; color: white; text-shadow: 2px 2px 10px rgba(0,0,0,0.3);">
+        <i class="fas fa-face-smile" style="color: #06d6a0;"></i> Face Attendance System
+    </h1>
+    <p style="font-size: 1.3rem; color: rgba(255,255,255,0.85); margin-top: 15px;">
+        Smart Attendance System with Face Recognition Technology
+    </p>
+</div>
+
+<div class="row g-4 justify-content-center">
+    <div class="col-md-4">
+        <div class="card h-100" style="cursor: pointer;" onclick="window.location='{{ url_for('student.register') }}'">
+            <div class="card-body text-center py-5">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #4361ee, #3a56d4); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                    <i class="fas fa-user-plus fa-2x" style="color: white;"></i>
+                </div>
+                <h4 style="font-weight: 700; color: var(--dark);">Student Register</h4>
+                <p class="text-muted">Naya student register karein - Name, Roll Number, Class, Program, Semester aur Photo add karein.</p>
+                <a href="{{ url_for('student.register') }}" class="btn btn-primary mt-3">
+                    <i class="fas fa-arrow-right"></i> Register Karein
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100" style="cursor: pointer;" onclick="window.location='{{ url_for('attendance.attendance') }}'">
+            <div class="card-body text-center py-5">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #06d6a0, #05b688); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                    <i class="fas fa-camera fa-2x" style="color: white;"></i>
+                </div>
+                <h4 style="font-weight: 700; color: var(--dark);">Mark Attendance</h4>
+                <p class="text-muted">Camera se face detect karein aur automatically attendance mark karein. Face match hoga toh Present!</p>
+                <a href="{{ url_for('attendance.attendance') }}" class="btn btn-success mt-3">
+                    <i class="fas fa-arrow-right"></i> Attendance Lagayein
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100" style="cursor: pointer;" onclick="window.location='{{ url_for('attendance.results') }}'">
+            <div class="card-body text-center py-5">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #ef476f, #d63d60); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                    <i class="fas fa-chart-bar fa-2x" style="color: white;"></i>
+                </div>
+                <h4 style="font-weight: 700; color: var(--dark);">View Results</h4>
+                <p class="text-muted">Attendance ka final result dekhein - Date wise Present aur Absent students ki list.</p>
+                <a href="{{ url_for('attendance.results') }}" class="btn btn-danger mt-3" style="color: white;">
+                    <i class="fas fa-arrow-right"></i> Results Dekhein
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-3 justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body py-4">
+                <h5 style="font-weight: 700; color: var(--dark);"><i class="fas fa-info-circle" style="color: var(--primary);"></i> Kaise Kaam Karta Hai?</h5>
+                <div class="row mt-3">
+                    <div class="col-md-4 text-center mb-3">
+                        <div style="font-size: 2rem; color: var(--primary);">
+                            <i class="fas fa-1"></i>
+                        </div>
+                        <h6 class="mt-2" style="font-weight: 600;">Register</h6>
+                        <small class="text-muted">Student ki details aur photo add karein</small>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <div style="font-size: 2rem; color: var(--success);">
+                            <i class="fas fa-2"></i>
+                        </div>
+                        <h6 class="mt-2" style="font-weight: 600;">Face Scan</h6>
+                        <small class="text-muted">Camera se face detect karein</small>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <div style="font-size: 2rem; color: var(--danger);">
+                            <i class="fas fa-3"></i>
+                        </div>
+                        <h6 class="mt-2" style="font-weight: 600;">Result</h6>
+                        <small class="text-muted">Present/Absent result dekhein</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
