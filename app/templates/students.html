@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}All Students - Face Attendance System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-users"></i> Registered Students</span>
+                <a href="{{ url_for('student.register') }}" class="btn btn-sm btn-light">
+                    <i class="fas fa-plus"></i> Naya Student Add Karein
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if students %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Photo</th>
+                                <th>Name</th>
+                                <th>Roll Number</th>
+                                <th>Class</th>
+                                <th>Program</th>
+                                <th>Semester</th>
+                                <th>Registered On</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>
+                                    <img src="{{ url_for('static', filename='uploads/' + student.photo_path) }}" 
+                                         alt="{{ student.name }}" 
+                                         style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary);">
+                                </td>
+                                <td style="font-weight: 600;">{{ student.name }}</td>
+                                <td><span class="badge bg-secondary">{{ student.roll_number }}</span></td>
+                                <td>{{ student.student_class }}</td>
+                                <td>{{ student.program }}</td>
+                                <td>{{ student.semester }}</td>
+                                <td>{{ student.created_at.strftime('%d %b %Y') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-user-slash fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Abhi koi student registered nahi hai</h5>
+                    <p class="text-muted">Pehla student register karein!</p>
+                    <a href="{{ url_for('student.register') }}" class="btn btn-primary mt-2">
+                        <i class="fas fa-user-plus"></i> Register Karein
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if students %}
+        <div class="text-center mt-3">
+            <p style="color: rgba(255,255,255,0.7);">Total Registered Students: <strong style="color: white;">{{ students|length }}</strong></p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance - Face Attendance System{% endblock %}
+
+{% block extra_css %}
+<style>
+    #videoContainer {
+        position: relative;
+        display: inline-block;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    #video {
+        border-radius: 16px;
+        transform: scaleX(-1);
+    }
+
+    #canvas {
+        display: none;
+    }
+
+    .camera-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border: 3px solid transparent;
+        border-radius: 16px;
+        pointer-events: none;
+        transition: border-color 0.3s;
+    }
+
+    .camera-overlay.scanning {
+        border-color: #06d6a0;
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { border-color: #06d6a0; box-shadow: 0 0 0 0 rgba(6, 214, 160, 0.4); }
+        50% { border-color: #4361ee; box-shadow: 0 0 20px 5px rgba(67, 97, 238, 0.3); }
+    }
+
+    .result-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin: 10px 0;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .status-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-camera"></i> Mark Attendance - Face Detection
+            </div>
+            <div class="card-body text-center">
+                <div id="cameraSection">
+                    <div id="videoContainer" class="mb-4">
+                        <video id="video" width="640" height="480" autoplay></video>
+                        <div class="camera-overlay" id="cameraOverlay"></div>
+                    </div>
+                    <canvas id="canvas" width="640" height="480"></canvas>
+
+                    <div class="mt-3">
+                        <button class="btn btn-primary btn-lg me-2" id="startCamera" onclick="startCamera()">
+                            <i class="fas fa-video"></i> Camera Chalayein
+                        </button>
+                        <button class="btn btn-success btn-lg me-2" id="captureBtn" onclick="captureAndDetect()" style="display: none;">
+                            <i class="fas fa-camera"></i> Attendance Mark Karein
+                        </button>
+                        <button class="btn btn-danger btn-lg" id="stopCamera" onclick="stopCamera()" style="display: none;">
+                            <i class="fas fa-stop"></i> Camera Band Karein
+                        </button>
+                    </div>
+
+                    <div id="statusMessage" class="mt-3" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2" style="font-weight: 600; color: var(--dark);">Face detect ho raha hai... Please wait</p>
+                    </div>
+                </div>
+
+                <div id="resultsSection" class="mt-4">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let video = document.getElementById('video');
+    let canvas = document.getElementById('canvas');
+    let stream = null;
+
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { width: 640, height: 480, facingMode: 'user' }
+            });
+            video.srcObject = stream;
+            document.getElementById('startCamera').style.display = 'none';
+            document.getElementById('captureBtn').style.display = 'inline-block';
+            document.getElementById('stopCamera').style.display = 'inline-block';
+            document.getElementById('cameraOverlay').classList.add('scanning');
+        } catch (err) {
+            alert('Camera access nahi mil raha! Browser mein camera permission allow karein.');
+            console.error('Camera error:', err);
+        }
+    }
+
+    function stopCamera() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            video.srcObject = null;
+            stream = null;
+        }
+        document.getElementById('startCamera').style.display = 'inline-block';
+        document.getElementById('captureBtn').style.display = 'none';
+        document.getElementById('stopCamera').style.display = 'none';
+        document.getElementById('cameraOverlay').classList.remove('scanning');
+    }
+
+    async function captureAndDetect() {
+        if (!stream) {
+            alert('Pehle camera chalayein!');
+            return;
+        }
+
+        let ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        let imageData = canvas.toDataURL('image/jpeg', 0.8);
+
+        document.getElementById('statusMessage').style.display = 'block';
+        document.getElementById('captureBtn').disabled = true;
+
+        try {
+            let response = await fetch('/mark-attendance', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: imageData })
+            });
+
+            let data = await response.json();
+            displayResults(data);
+        } catch (err) {
+            displayError('Server se connection nahi ho raha! Dobara try karein.');
+            console.error('Error:', err);
+        }
+
+        document.getElementById('statusMessage').style.display = 'none';
+        document.getElementById('captureBtn').disabled = false;
+    }
+
+    function displayResults(data) {
+        let resultsDiv = document.getElementById('resultsSection');
+
+        if (data.success && data.students) {
+            data.students.forEach(student => {
+                let bgColor = student.status === 'Present' ? '#06d6a0' : '#ffd166';
+                let icon = student.status === 'Present' ? 'check' : 'info';
+                let html = `
+                    <div class="result-card d-flex align-items-center">
+                        <div class="status-icon me-3" style="background: ${bgColor};">
+                            <i class="fas fa-${icon}" style="color: white;"></i>
+                        </div>
+                        <div class="text-start">
+                            <h5 style="margin: 0; font-weight: 700;">${student.name}</h5>
+                            <small class="text-muted">Roll: ${student.roll_number}</small>
+                            <br>
+                            <span class="badge ${student.status === 'Present' ? 'badge-present' : 'bg-warning text-dark'}">${student.status}</span>
+                            <small class="ms-2 text-muted">${student.message}</small>
+                        </div>
+                    </div>
+                `;
+                resultsDiv.innerHTML = html + resultsDiv.innerHTML;
+            });
+        } else {
+            displayError(data.message || 'Kuch error ho gaya!');
+        }
+    }
+
+    function displayError(message) {
+        let resultsDiv = document.getElementById('resultsSection');
+        let html = `
+            <div class="result-card d-flex align-items-center" style="border-left: 4px solid var(--danger);">
+                <div class="status-icon me-3" style="background: var(--danger);">
+                    <i class="fas fa-times" style="color: white;"></i>
+                </div>
+                <div class="text-start">
+                    <h6 style="margin: 0; font-weight: 600; color: var(--danger);">${message}</h6>
+                </div>
+            </div>
+        `;
+        resultsDiv.innerHTML = html + resultsDiv.innerHTML;
+    }
+</script>
+{% endblock %}

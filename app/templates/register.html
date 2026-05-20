@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Register Student - Face Attendance System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user-plus"></i> Student Registration
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data" id="registerForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="fas fa-user"></i> Full Name</label>
+                            <input type="text" class="form-control" name="name" placeholder="Student ka naam likhein" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"><i class="fas fa-id-card"></i> Roll Number</label>
+                            <input type="text" class="form-control" name="roll_number" placeholder="Roll number daalein" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label"><i class="fas fa-school"></i> Class</label>
+                            <input type="text" class="form-control" name="student_class" placeholder="e.g. BSCS-4A" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label"><i class="fas fa-graduation-cap"></i> Program</label>
+                            <select class="form-select" name="program" required>
+                                <option value="">-- Program Chunein --</option>
+                                <option value="BSCS">BSCS - Computer Science</option>
+                                <option value="BSIT">BSIT - Information Technology</option>
+                                <option value="BSSE">BSSE - Software Engineering</option>
+                                <option value="BSAI">BSAI - Artificial Intelligence</option>
+                                <option value="BSDS">BSDS - Data Science</option>
+                                <option value="BBA">BBA - Business Administration</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label"><i class="fas fa-calendar"></i> Semester</label>
+                            <select class="form-select" name="semester" required>
+                                <option value="">-- Semester Chunein --</option>
+                                <option value="1st">1st Semester</option>
+                                <option value="2nd">2nd Semester</option>
+                                <option value="3rd">3rd Semester</option>
+                                <option value="4th">4th Semester</option>
+                                <option value="5th">5th Semester</option>
+                                <option value="6th">6th Semester</option>
+                                <option value="7th">7th Semester</option>
+                                <option value="8th">8th Semester</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label"><i class="fas fa-camera"></i> Student Photo</label>
+                        <input type="file" class="form-control" name="photo" accept="image/*" required id="photoInput">
+                        <small class="text-muted">Clear face photo upload karein (PNG, JPG, JPEG)</small>
+                    </div>
+
+                    <div class="mb-4 text-center" id="previewContainer" style="display: none;">
+                        <img id="photoPreview" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border-radius: 12px; border: 3px solid var(--primary); box-shadow: 0 5px 20px rgba(0,0,0,0.15);">
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save"></i> Register Student
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('photoInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('photoPreview').src = e.target.result;
+                document.getElementById('previewContainer').style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock %}
